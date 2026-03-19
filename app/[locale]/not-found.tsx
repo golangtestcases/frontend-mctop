@@ -2,17 +2,17 @@ import Link from "next/link";
 import { PublicSection } from "@/components/layout/public-section";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ROUTES } from "@/lib/constants/routes";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { validateLocale } from "@/lib/i18n/server";
-import { localizePath } from "@/lib/i18n/locale";
+import { isSupportedLocale, localizePath } from "@/lib/i18n/locale";
 
 interface LocalizedNotFoundProps {
-  params: Promise<{ locale: string }>;
+  params?: Promise<{ locale?: string }>;
 }
 
 export default async function LocalizedNotFound({ params }: LocalizedNotFoundProps) {
-  const { locale: rawLocale } = await params;
-  const locale = validateLocale(rawLocale);
+  const rawLocale = (await params)?.locale;
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const dictionary = await getDictionary(locale);
 
   return (
